@@ -54,3 +54,5 @@ git config --global user.email "myemail@example.com"
 - відкриваємо панель Source Control
 - у нижній частині знаходимо "стрілку" з підказкою Pull,
    натискаємо її.
+
+   Коміт (Commit) - архів змін, внесених після попереднього коміту.
