@@ -1,10 +1,10 @@
+
 <!DOCTYPE html>
 <html lang="uk">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Обмін валют швидко, вигідно та безпечно. Спробуйте новий сервіс обміну валют!">
-    <title>ExchangePro — Обмін валют онлайн</title>
+    <title>Currency Exchange — Обмін валют</title>
 
     <style>
         * {
@@ -13,258 +13,200 @@
             box-sizing: border-box;
         }
 
-        html {
-            scroll-behavior: smooth;
-        }
-
         body {
             font-family: Arial, sans-serif;
-            background: #0b1120;
+            background: #101114;
             color: #ffffff;
-            line-height: 1.6;
-        }
-
-        header {
-            background: #111a2e;
-            padding: 20px 8%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 15px;
-        }
-
-        .logo {
-            font-size: 27px;
-            font-weight: bold;
-            color: #35d6a0;
-        }
-
-        nav a {
-            color: white;
-            text-decoration: none;
-            margin-left: 25px;
-            transition: 0.3s;
-        }
-
-        nav a:hover {
-            color: #35d6a0;
-        }
-
-        .hero {
-            min-height: 570px;
-            padding: 100px 8%;
+            min-height: 100vh;
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            gap: 50px;
-            background: linear-gradient(120deg, #101c35, #0b1120);
+            justify-content: center;
+            padding: 20px;
         }
 
-        .hero-content {
-            max-width: 600px;
+        .container {
+            width: 100%;
+            max-width: 480px;
         }
 
-        .hero h1 {
-            font-size: 52px;
-            line-height: 1.2;
-            margin-bottom: 25px;
-        }
-
-        .hero h1 span {
-            color: #35d6a0;
-        }
-
-        .hero p {
-            font-size: 18px;
-            color: #b8c3d8;
+        .header {
+            text-align: center;
             margin-bottom: 35px;
         }
 
-        .btn {
-            display: inline-block;
-            background: #35d6a0;
-            color: #081522;
-            padding: 15px 32px;
-            border-radius: 8px;
-            font-weight: bold;
-            text-decoration: none;
-            transition: 0.3s;
-        }
-
-        .btn:hover {
-            background: #23b987;
-            transform: translateY(-3px);
-        }
-
-        .hero-card {
-            background: #17243b;
-            padding: 35px;
-            border-radius: 18px;
-            width: 350px;
-            box-shadow: 0 15px 45px rgba(0,0,0,0.3);
-        }
-
-        .hero-card h2 {
-            margin-bottom: 20px;
-            color: #35d6a0;
-        }
-
-        .currency {
-            display: flex;
-            justify-content: space-between;
-            padding: 15px 0;
-            border-bottom: 1px solid #30415e;
-            font-size: 18px;
-        }
-
-        .currency:last-child {
-            border-bottom: none;
-        }
-
-        .currency strong {
-            color: #35d6a0;
-        }
-
-        section {
-            padding: 80px 8%;
-        }
-
-        .section-title {
-            text-align: center;
-            font-size: 36px;
-            margin-bottom: 50px;
-        }
-
-        .features {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 25px;
-        }
-
-        .feature-card {
-            background: #17243b;
-            padding: 35px 25px;
-            border-radius: 14px;
-            text-align: center;
-            transition: 0.3s;
-        }
-
-        .feature-card:hover {
-            transform: translateY(-8px);
-            background: #1d304e;
-        }
-
-        .feature-icon {
-            font-size: 42px;
-            margin-bottom: 15px;
-        }
-
-        .feature-card h3 {
-            color: #35d6a0;
+        .logo {
+            font-size: 28px;
+            font-weight: 800;
+            color: #d6b45c;
             margin-bottom: 12px;
         }
 
-        .feature-card p {
-            color: #b8c3d8;
+        .header p {
+            color: #999;
+            font-size: 14px;
         }
 
-        .exchange-section {
-            background: #111a2e;
+        .exchange-card {
+            background: #1b1c21;
+            border: 1px solid #303137;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.3);
+        }
+
+        .card-title {
+            font-size: 22px;
+            margin-bottom: 25px;
             text-align: center;
         }
 
-        .exchange-box {
-            max-width: 600px;
-            margin: auto;
-            background: #17243b;
-            padding: 40px;
-            border-radius: 18px;
+        .label {
+            display: block;
+            color: #aaa;
+            font-size: 13px;
+            margin-bottom: 10px;
         }
 
-        .exchange-box p {
-            color: #b8c3d8;
+        .direction {
+            display: flex;
+            gap: 10px;
             margin-bottom: 25px;
         }
 
-        .exchange-box .btn {
-            margin-top: 10px;
+        .direction button {
+            flex: 1;
+            padding: 14px 8px;
+            background: #292a30;
+            border: 1px solid #3b3c42;
+            border-radius: 10px;
+            color: #aaa;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
         }
 
-        .cta {
-            text-align: center;
-            background: linear-gradient(120deg, #123e3b, #102a38);
+        .direction button.active {
+            background: #d6b45c;
+            border-color: #d6b45c;
+            color: #151515;
         }
 
-        .cta h2 {
-            font-size: 38px;
+        .input-group {
             margin-bottom: 20px;
         }
 
-        .cta p {
-            color: #c5d8d5;
-            margin-bottom: 30px;
+        .input-wrapper {
+            display: flex;
+            align-items: center;
+            background: #25262c;
+            border: 1px solid #3b3c42;
+            border-radius: 12px;
+            padding: 5px 15px;
+            transition: 0.2s;
         }
 
-        footer {
-            background: #080d18;
-            padding: 30px 8%;
+        .input-wrapper:focus-within {
+            border-color: #d6b45c;
+        }
+
+        .input-wrapper input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: white;
+            font-size: 24px;
+            padding: 15px 0;
+            min-width: 0;
+        }
+
+        .currency {
+            font-size: 16px;
+            font-weight: 700;
+            color: #d6b45c;
+            margin-left: 10px;
+        }
+
+        .swap-icon {
             text-align: center;
-            color: #8290a8;
+            font-size: 22px;
+            color: #d6b45c;
+            margin: 5px 0 20px;
         }
 
-        footer span {
-            color: #35d6a0;
+        .result-wrapper {
+            background: #25262c;
+            border: 1px solid #d6b45c;
+            border-radius: 12px;
+            padding: 18px 15px;
         }
 
-        @media (max-width: 900px) {
-            .hero {
-                flex-direction: column;
-                text-align: center;
-            }
-
-            .hero-card {
-                width: 100%;
-                max-width: 450px;
-            }
-
-            .features {
-                grid-template-columns: repeat(2, 1fr);
-            }
+        .result-label {
+            color: #aaa;
+            font-size: 13px;
+            margin-bottom: 10px;
         }
 
-        @media (max-width: 600px) {
-            header {
-                justify-content: center;
+        .result {
+            font-size: 30px;
+            font-weight: 700;
+            color: #d6b45c;
+            overflow-wrap: anywhere;
+        }
+
+        .rate-info {
+            margin-top: 25px;
+            padding: 17px;
+            background: #25262c;
+            border-radius: 12px;
+        }
+
+        .rate-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+
+        .rate-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .rate-row span:first-child {
+            color: #999;
+        }
+
+        .rate-row span:last-child {
+            color: #d6b45c;
+            font-weight: 600;
+            text-align: right;
+        }
+
+        .footer {
+            text-align: center;
+            color: #666;
+            font-size: 12px;
+            margin-top: 25px;
+        }
+
+        @media (max-width: 480px) {
+            .exchange-card {
+                padding: 22px 18px;
             }
 
-            nav {
-                text-align: center;
+            .card-title {
+                font-size: 20px;
             }
 
-            nav a {
-                display: inline-block;
-                margin: 5px 8px;
+            .result {
+                font-size: 26px;
             }
 
-            .hero h1 {
-                font-size: 36px;
-            }
-
-            .features {
-                grid-template-columns: 1fr;
-            }
-
-            .section-title {
-                font-size: 29px;
-            }
-
-            .cta h2 {
-                font-size: 29px;
-            }
-
-            .exchange-box {
-                padding: 25px;
+            .direction button {
+                font-size: 12px;
             }
         }
     </style>
@@ -272,171 +214,183 @@
 
 <body>
 
-    <!-- Шапка сайту -->
-    <header>
-        <div class="logo">ExchangePro</div>
+    <main class="container">
 
-        <nav>
-            <a href="#home">Головна</a>
-            <a href="#advantages">Переваги</a>
-            <a href="#rates">Курси</a>
-            <a href="#contact">Контакти</a>
-        </nav>
-    </header>
+        <header class="header">
+            <div class="logo">EXCHANGE</div>
+            <p>Простий та зручний обмін валют</p>
+        </header>
 
-    <!-- Головний екран -->
-    <section class="hero" id="home">
-        <div class="hero-content">
-            <h1>
-                Обмінюй валюту
-                <span>вигідно та швидко!</span>
-            </h1>
+        <section class="exchange-card">
 
-            <p>
-                Відкрийте для себе новий рівень обміну валют.
-                Прості операції, зручний інтерфейс та комфорт
-                у кожній транзакції.
-            </p>
+            <h1 class="card-title">Конвертер валют</h1>
 
-            <a href="#rates" class="btn">Дізнатися курси</a>
-        </div>
+            <label class="label">Напрямок обміну</label>
 
-        <div class="hero-card">
-            <h2>Популярні валюти</h2>
+            <div class="direction">
+                <button
+                    id="uahToEur"
+                    class="active"
+                    onclick="setDirection('uah')">
+                    UAH → EUR
+                </button>
 
-            <div class="currency">
-                <span>🇺🇸 USD / UAH</span>
-                <strong>41.50 ₴</strong>
+                <button
+                    id="eurToUah"
+                    onclick="setDirection('eur')">
+                    EUR → UAH
+                </button>
             </div>
 
-            <div class="currency">
-                <span>🇪🇺 EUR / UAH</span>
-                <strong>48.20 ₴</strong>
+            <div class="input-group">
+                <label class="label" id="inputLabel">
+                    Введіть суму в гривнях
+                </label>
+
+                <div class="input-wrapper">
+                    <input
+                        type="number"
+                        id="amount"
+                        placeholder="1000"
+                        min="0"
+                        step="any"
+                        value="1000"
+                        oninput="calculate()">
+
+                    <span class="currency" id="inputCurrency">UAH</span>
+                </div>
             </div>
 
-            <div class="currency">
-                <span>🇬🇧 GBP / UAH</span>
-                <strong>55.30 ₴</strong>
+            <div class="swap-icon">↓</div>
+
+            <div class="input-group">
+                <label class="label">Ви отримаєте</label>
+
+                <div class="result-wrapper">
+                    <div class="result-label" id="resultLabel">
+                        Сума в євро
+                    </div>
+
+                    <div class="result" id="result">
+                        20.34 EUR
+                    </div>
+                </div>
             </div>
 
-            <div class="currency">
-                <span>🇨🇭 CHF / UAH</span>
-                <strong>51.70 ₴</strong>
+            <div class="rate-info">
+
+                <div class="rate-row">
+                    <span>Курс обміну</span>
+                    <span>1 EUR = 49.1597 UAH</span>
+                </div>
+
+                <div class="rate-row">
+                    <span>Тип курсу</span>
+                    <span>Фіксований</span>
+                </div>
+
+                <div class="rate-row">
+                    <span>Комісія</span>
+                    <span>0%</span>
+                </div>
+
             </div>
 
-            <small style="color:#8290a8;">
-                Демонстраційні курси. Не є актуальними котируваннями.
-            </small>
-        </div>
-    </section>
+        </section>
 
-    <!-- Переваги -->
-    <section id="advantages">
-        <h2 class="section-title">Чому обирають нас?</h2>
+        <footer class="footer">
+            © 2026 EXCHANGE. Усі права захищені.
+        </footer>
 
-        <div class="features">
+    </main>
 
-            <div class="feature-card">
-                <div class="feature-icon">⚡</div>
-                <h3>Швидкий обмін</h3>
-                <p>
-                    Зручний процес обміну без зайвих
-                    складнощів та довгого очікування.
-                </p>
-            </div>
+    <script>
+        // Фіксований курс валют
+        const EUR_RATE = 49.1597;
 
-            <div class="feature-card">
-                <div class="feature-icon">🔒</div>
-                <h3>Безпека</h3>
-                <p>
-                    Ми приділяємо особливу увагу
-                    захисту ваших даних та операцій.
-                </p>
-            </div>
+        // Поточний напрямок обміну
+        let direction = 'uah';
 
-            <div class="feature-card">
-                <div class="feature-icon">💰</div>
-                <h3>Вигідні курси</h3>
-                <p>
-                    Стежте за курсами валют та
-                    обирайте зручний момент для обміну.
-                </p>
-            </div>
+        // Перемикання напрямку обміну
+        function setDirection(type) {
 
-            <div class="feature-card">
-                <div class="feature-icon">📱</div>
-                <h3>Зручність</h3>
-                <p>
-                    Користуйтеся сайтом зі смартфона,
-                    планшета або комп'ютера.
-                </p>
-            </div>
+            direction = type;
 
-            <div class="feature-card">
-                <div class="feature-icon">🌍</div>
-                <h3>Різні валюти</h3>
-                <p>
-                    Популярні світові валюти
-                    в одному зручному сервісі.
-                </p>
-            </div>
+            const uahButton = document.getElementById('uahToEur');
+            const eurButton = document.getElementById('eurToUah');
 
-            <div class="feature-card">
-                <div class="feature-icon">🤝</div>
-                <h3>Підтримка</h3>
-                <p>
-                    Ми готові допомогти вам
-                    із запитаннями щодо сервісу.
-                </p>
-            </div>
+            const inputLabel = document.getElementById('inputLabel');
+            const inputCurrency = document.getElementById('inputCurrency');
+            const resultLabel = document.getElementById('resultLabel');
 
-        </div>
-    </section>
+            if (direction === 'uah') {
 
-    <!-- Курси валют -->
-    <section class="exchange-section" id="rates">
-        <h2 class="section-title">Обмін валют ще ніколи не був таким простим</h2>
+                uahButton.classList.add('active');
+                eurButton.classList.remove('active');
 
-        <div class="exchange-box">
-            <h2 style="color:#35d6a0; margin-bottom:15px;">
-                Спробуйте ExchangePro!
-            </h2>
+                inputLabel.textContent = 'Введіть суму в гривнях';
+                inputCurrency.textContent = 'UAH';
+                resultLabel.textContent = 'Сума в євро';
 
-            <p>
-                Переглядайте доступні курси,
-                обирайте потрібну валюту та переходьте
-                до зручного обміну.
-            </p>
+            } else {
 
-            <a href="https://example.com" class="btn">
-                Перейти до обміну
-            </a>
-        </div>
-    </section>
+                eurButton.classList.add('active');
+                uahButton.classList.remove('active');
 
-    <!-- Заклик до дії -->
-    <section class="cta" id="contact">
-        <h2>Ваші гроші — ваші можливості!</h2>
+                inputLabel.textContent = 'Введіть суму в євро';
+                inputCurrency.textContent = 'EUR';
+                resultLabel.textContent = 'Сума в гривнях';
 
-        <p>
-            Приєднуйтесь до нового сервісу обміну валют
-            та відкрийте для себе зручність фінансових операцій.
-        </p>
+            }
 
-        <a href="mailto:info@example.com" class="btn">
-            Зв'язатися з нами
-        </a>
-    </section>
+            calculate();
+        }
 
-    <!-- Підвал -->
-    <footer>
-        <p>
-            © 2026 <span>ExchangePro</span>.
-            Усі права захищені.
-        </p>
+        // Розрахунок обміну валют
+        function calculate() {
 
-        <p>Обмінюй розумно. Обирай ExchangePro!</p>
-    </footer>
+            const amount = parseFloat(
+                document.getElementById('amount').value
+            );
+
+            const resultElement = document.getElementById('result');
+
+            if (!Number.isFinite(amount) || amount < 0) {
+                resultElement.textContent = '0.00';
+                return;
+            }
+
+            let result;
+
+            if (direction === 'uah') {
+
+                // Гривня → Євро
+                result = amount / EUR_RATE;
+
+                resultElement.textContent =
+                    result.toLocaleString('uk-UA', {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2
+                    }) + ' EUR';
+
+            } else {
+
+                // Євро → Гривня
+                result = amount * EUR_RATE;
+
+                resultElement.textContent =
+                    result.toLocaleString('uk-UA', {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2
+                    }) + ' UAH';
+
+            }
+        }
+
+        // Початковий розрахунок
+        calculate();
+
+    </script>
 
 </body>
 </html>
