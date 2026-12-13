@@ -1,5 +1,6 @@
 
 
+
 <!DOCTYPE html>
 <html lang="uk">
 <head>
@@ -254,13 +255,13 @@
 
                 <div class="input-wrapper">
                     <input
-                        type="number"
+                        type="text"
+                        inputmode="decimal"
                         id="amount"
                         placeholder="1000"
-                        min="0"
-                        step="any"
                         value="1000"
-                        oninput="calculate()">
+                        autocomplete="off"
+                        oninput="handleAmountInput()">
 
                     <span class="currency" id="inputCurrency">UAH</span>
                 </div>
@@ -317,6 +318,35 @@
         // Поточний напрямок обміну
         let direction = 'uah';
 
+        // Обмеження введення двома цифрами після роздільника
+        function handleAmountInput() {
+
+            const input = document.getElementById('amount');
+
+            let value = input.value;
+
+            // Дозволяємо лише цифри, крапку та кому
+            value = value.replace(/[^0-9.,]/g, '');
+
+            // Залишаємо тільки один десятковий роздільник
+            const separatorIndex = value.search(/[.,]/);
+
+            if (separatorIndex !== -1) {
+
+                const integerPart = value.slice(0, separatorIndex);
+                const decimalPart = value
+                    .slice(separatorIndex + 1)
+                    .replace(/[.,]/g, '')
+                    .slice(0, 2);
+
+                value = integerPart + value[separatorIndex] + decimalPart;
+            }
+
+            input.value = value;
+
+            calculate();
+        }
+
         // Перемикання напрямку обміну
         function setDirection(type) {
 
@@ -355,14 +385,21 @@
         // Розрахунок обміну валют
         function calculate() {
 
-            const amount = parseFloat(
-                document.getElementById('amount').value
-            );
+            const inputValue = document.getElementById('amount').value
+                .replace(',', '.');
+
+            const amount = parseFloat(inputValue);
 
             const resultElement = document.getElementById('result');
 
             // Перевірка введеної суми
-            if (!Number.isFinite(amount) || amount <= 0) {
+            if (
+                inputValue === '' ||
+                inputValue.endsWith('.') ||
+                inputValue.endsWith(',') ||
+                !Number.isFinite(amount) ||
+                amount <= 0
+            ) {
                 resultElement.textContent = '0,00';
                 return;
             }
@@ -407,6 +444,7 @@
 
 </body>
 </html>
+
 
 
  
