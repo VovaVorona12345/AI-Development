@@ -1,0 +1,470 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EXCHANGE — Обмін валют</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #101114;
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 800;
+            color: #d6b45c;
+            margin-bottom: 12px;
+        }
+
+        .header p {
+            color: #999;
+            font-size: 14px;
+        }
+
+        .exchange-card {
+            background: #1b1c21;
+            border: 1px solid #303137;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.3);
+        }
+
+        .card-title {
+            font-size: 22px;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .label {
+            display: block;
+            color: #aaa;
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+
+        .direction {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .direction button {
+            flex: 1;
+            padding: 14px 8px;
+            background: #292a30;
+            border: 1px solid #3b3c42;
+            border-radius: 10px;
+            color: #aaa;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .direction button.active {
+            background: #d6b45c;
+            border-color: #d6b45c;
+            color: #151515;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-wrapper {
+            display: flex;
+            align-items: center;
+            background: #25262c;
+            border: 1px solid #3b3c42;
+            border-radius: 12px;
+            padding: 5px 15px;
+            transition: 0.2s;
+        }
+
+        .input-wrapper:focus-within {
+            border-color: #d6b45c;
+        }
+
+        .input-wrapper input {
+            width: 100%;
+            min-width: 0;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: white;
+            font-size: 24px;
+            padding: 15px 0;
+        }
+
+        .currency {
+            font-size: 16px;
+            font-weight: 700;
+            color: #d6b45c;
+            margin-left: 10px;
+        }
+
+        .swap-icon {
+            text-align: center;
+            font-size: 22px;
+            color: #d6b45c;
+            margin: 5px 0 20px;
+        }
+
+        /* ДВА БЛОКИ В ОДНОМУ РЯДКУ */
+        .results-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .result-group {
+            min-width: 0;
+        }
+
+        .result-wrapper {
+            height: 100%;
+            min-width: 0;
+            background: #25262c;
+            border: 1px solid #d6b45c;
+            border-radius: 12px;
+            padding: 16px 12px;
+            overflow: hidden;
+        }
+
+        .result-label {
+            color: #aaa;
+            font-size: 12px;
+            margin-bottom: 12px;
+            white-space: nowrap;
+        }
+
+        .result {
+            font-size: clamp(19px, 5vw, 26px);
+            font-weight: 700;
+            color: #d6b45c;
+            overflow-wrap: anywhere;
+        }
+
+        .rate-info {
+            margin-top: 25px;
+            padding: 17px;
+            background: #25262c;
+            border-radius: 12px;
+        }
+
+        .rate-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+
+        .rate-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .rate-row span:first-child {
+            color: #999;
+        }
+
+        .rate-row span:last-child {
+            color: #d6b45c;
+            font-weight: 600;
+            text-align: right;
+        }
+
+        .footer {
+            text-align: center;
+            color: #666;
+            font-size: 12px;
+            margin-top: 25px;
+        }
+
+        @media (max-width: 380px) {
+            .exchange-card {
+                padding: 20px 14px;
+            }
+
+            .results-row {
+                gap: 8px;
+            }
+
+            .result-wrapper {
+                padding: 14px 9px;
+            }
+
+            .result-label {
+                font-size: 11px;
+            }
+
+            .result {
+                font-size: 19px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="container">
+
+        <header class="header">
+            <div class="logo">EXCHANGE</div>
+            <p>Простий та зручний обмін валют</p>
+        </header>
+
+        <section class="exchange-card">
+
+            <h1 class="card-title">Конвертер валют</h1>
+
+            <label class="label">Напрямок обміну</label>
+
+            <div class="direction">
+                <button
+                    id="uahToEur"
+                    class="active"
+                    onclick="setDirection('uah')">
+                    UAH → EUR
+                </button>
+
+                <button
+                    id="eurToUah"
+                    onclick="setDirection('eur')">
+                    EUR → UAH
+                </button>
+            </div>
+
+            <div class="input-group">
+                <label class="label" id="inputLabel">
+                    Введіть суму в гривнях
+                </label>
+
+                <div class="input-wrapper">
+                    <input
+                        type="number"
+                        id="amount"
+                        placeholder="1000"
+                        min="0"
+                        step="any"
+                        value="1000"
+                        oninput="calculate()">
+
+                    <span class="currency" id="inputCurrency">UAH</span>
+                </div>
+            </div>
+
+            <div class="swap-icon">↓</div>
+
+            <!-- Блоки результату в одному рядку -->
+            <div class="results-row">
+
+                <div class="result-group">
+                    <label class="label">Ви отримаєте</label>
+
+                    <div class="result-wrapper">
+                        <div class="result-label" id="resultLabel">
+                            Сума в євро
+                        </div>
+
+                        <div class="result" id="result">
+                            20,34 EUR
+                        </div>
+                    </div>
+                </div>
+
+                <div class="result-group">
+                    <label class="label">Решта</label>
+
+                    <div class="result-wrapper">
+                        <div class="result-label">
+                            Залишок у гривнях
+                        </div>
+
+                        <div class="result" id="remainder">
+                            0,09 UAH
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="rate-info">
+
+                <div class="rate-row">
+                    <span>Курс обміну</span>
+                    <span>1 EUR = 49.1597 UAH</span>
+                </div>
+
+                <div class="rate-row">
+                    <span>Тип курсу</span>
+                    <span>Фіксований</span>
+                </div>
+
+                <div class="rate-row">
+                    <span>Комісія</span>
+                    <span>0%</span>
+                </div>
+
+            </div>
+
+        </section>
+
+        <footer class="footer">
+            © 2026 EXCHANGE. Усі права захищені.
+        </footer>
+
+    </main>
+
+    <script>
+
+        // Фіксований курс валют
+        const EUR_RATE = 49.1597;
+
+        // Поточний напрямок обміну
+        let direction = 'uah';
+
+        // Форматування чисел
+        function formatNumber(value) {
+            return value.toLocaleString('uk-UA', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+
+        // Перемикання напрямку обміну
+        function setDirection(type) {
+
+            direction = type;
+
+            const uahButton = document.getElementById('uahToEur');
+            const eurButton = document.getElementById('eurToUah');
+
+            const inputLabel = document.getElementById('inputLabel');
+            const inputCurrency = document.getElementById('inputCurrency');
+            const resultLabel = document.getElementById('resultLabel');
+
+            if (direction === 'uah') {
+
+                uahButton.classList.add('active');
+                eurButton.classList.remove('active');
+
+                inputLabel.textContent = 'Введіть суму в гривнях';
+                inputCurrency.textContent = 'UAH';
+                resultLabel.textContent = 'Сума в євро';
+
+            } else {
+
+                eurButton.classList.add('active');
+                uahButton.classList.remove('active');
+
+                inputLabel.textContent = 'Введіть суму в євро';
+                inputCurrency.textContent = 'EUR';
+                resultLabel.textContent = 'Сума в гривнях';
+
+            }
+
+            calculate();
+        }
+
+        // Розрахунок обміну валют
+        function calculate() {
+
+            const amount = parseFloat(
+                document.getElementById('amount').value
+            );
+
+            const resultElement = document.getElementById('result');
+            const remainderElement = document.getElementById('remainder');
+
+            if (!Number.isFinite(amount) || amount < 0) {
+                resultElement.textContent = '0,00';
+                remainderElement.textContent = '0,00 UAH';
+                return;
+            }
+
+            let result;
+            let remainder;
+
+            if (direction === 'uah') {
+
+                // Гривня → Євро
+                // Округлення вниз до центів, щоб не витратити
+                // більше гривень, ніж є у користувача.
+
+                const eurCents = Math.floor(
+                    (amount / EUR_RATE) * 100 + 1e-9
+                );
+
+                result = eurCents / 100;
+
+                // Обчислення залишку гривень
+                remainder = Math.max(
+                    0,
+                    amount - result * EUR_RATE
+                );
+
+                remainder = Math.round(
+                    (remainder + Number.EPSILON) * 100
+                ) / 100;
+
+                resultElement.textContent =
+                    formatNumber(result) + ' EUR';
+
+                remainderElement.textContent =
+                    formatNumber(remainder) + ' UAH';
+
+            } else {
+
+                // Євро → Гривня
+                result = Math.round(
+                    (amount * EUR_RATE + Number.EPSILON) * 100
+                ) / 100;
+
+                // При обміні євро на гривні решти немає
+                remainder = 0;
+
+                resultElement.textContent =
+                    formatNumber(result) + ' UAH';
+
+                remainderElement.textContent =
+                    formatNumber(remainder) + ' UAH';
+
+            }
+        }
+
+        // Початковий розрахунок
+        calculate();
+
+    </script>
+
+</body>
+</html>
