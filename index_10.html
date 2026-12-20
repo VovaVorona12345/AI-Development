@@ -138,22 +138,53 @@
             margin: 5px 0 20px;
         }
 
-        /* Два блоки результату в одному рядку */
+        /* Блоки результату */
         .results-row {
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
             gap: 12px;
             width: 100%;
             margin-bottom: 20px;
+            align-items: start;
+
+            transition:
+                grid-template-columns 400ms ease,
+                gap 400ms ease;
+        }
+
+        /* Коли решти немає */
+        .results-row.single-result {
+            grid-template-columns: minmax(0, 1fr) minmax(0, 0fr);
+            gap: 0;
         }
 
         .result-group {
             min-width: 0;
+            overflow: hidden;
         }
 
-        .result-wrapper {
-            height: 100%;
+        /* Анімація блоку решти */
+        .remainder-group {
             min-width: 0;
+            overflow: hidden;
+            opacity: 1;
+            transition: opacity 250ms ease;
+        }
+
+        .results-row.single-result .remainder-group {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* Компактний блок результату */
+        .result-wrapper {
+            display: flex;
+            flex-direction: column;
+            height: 105px;
+            min-height: 105px;
+            max-height: 105px;
+            min-width: 0;
+            width: 100%;
             background: #25262c;
             border: 1px solid #d6b45c;
             border-radius: 12px;
@@ -168,11 +199,13 @@
             white-space: nowrap;
         }
 
+        /* Цифри вирівнюються за нижнім краєм */
         .result {
             font-size: clamp(19px, 5vw, 26px);
             font-weight: 700;
             color: #d6b45c;
             overflow-wrap: anywhere;
+            margin-top: auto;
         }
 
         /* Інформація про курс */
@@ -213,6 +246,7 @@
             margin-top: 25px;
         }
 
+        /* Мобільні пристрої */
         @media (max-width: 380px) {
             .exchange-card {
                 padding: 20px 14px;
@@ -222,7 +256,14 @@
                 gap: 8px;
             }
 
+            .results-row.single-result {
+                gap: 0;
+            }
+
             .result-wrapper {
+                height: 100px;
+                min-height: 100px;
+                max-height: 100px;
                 padding: 14px 9px;
             }
 
@@ -232,6 +273,14 @@
 
             .result {
                 font-size: 19px;
+            }
+        }
+
+        /* Підтримка зменшення анімацій */
+        @media (prefers-reduced-motion: reduce) {
+            .results-row,
+            .remainder-group {
+                transition: none;
             }
         }
     </style>
@@ -274,13 +323,13 @@
 
                 <div class="input-wrapper">
                     <input
-                        type="number"
+                        type="text"
+                        inputmode="decimal"
                         id="amount"
                         placeholder="1000"
-                        min="0"
-                        step="any"
+                        autocomplete="off"
                         value="1000"
-                        oninput="calculate()">
+                        oninput="handleAmountInput(this)">
 
                     <span class="currency" id="inputCurrency">UAH</span>
                 </div>
@@ -289,7 +338,7 @@
             <div class="swap-icon">↓</div>
 
             <!-- Блоки результату -->
-            <div class="results-row">
+            <div class="results-row" id="resultsRow">
 
                 <div class="result-group">
                     <label class="label">Ви отримаєте</label>
@@ -305,7 +354,10 @@
                     </div>
                 </div>
 
-                <div class="result-group">
+                <!-- Блок решти -->
+                <div class="result-group remainder-group"
+                     id="remainderGroup">
+
                     <label class="label">Решта</label>
 
                     <div class="result-wrapper">
@@ -317,6 +369,7 @@
                             0,09 UAH
                         </div>
                     </div>
+
                 </div>
 
             </div>
@@ -357,12 +410,132 @@
         // Поточний напрямок обміну
         let direction = 'uah';
 
+        // Обробка введення суми
+        function handleAmountInput(input) {
+
+            const originalValue = input.value;
+
+            // Запам'ятовуємо позицію курсора
+            const cursorPosition = input.selectionStart ?? originalValue.length;
+
+            // Очищуємо та перевіряємо введене значення
+            const cleanValue = sanitizeAmount(originalValue);
+
+            // Обчислюємо нову позицію курсора
+            const newCursorPosition = sanitizeAmount(
+                originalValue.slice(0, cursorPosition)
+            ).length;
+
+            // Оновлюємо поле тільки якщо потрібно
+            if (originalValue !== cleanValue) {
+
+                input.value = cleanValue;
+
+                input.setSelectionRange(
+                    newCursorPosition,
+                    newCursorPosition
+                );
+            }
+
+            calculate();
+        }
+
+        // Перевірка введених символів
+        function sanitizeAmount(value) {
+
+            // Дозволяємо кому як десятковий роздільник
+            value = value.replace(/,/g, '.');
+
+            let result = '';
+            let decimalEntered = false;
+
+            let firstIntegerDigitIsZero = false;
+            let hasNonZeroIntegerDigit = false;
+
+            for (const char of value) {
+
+                // Перевірка цифр
+                if (char >= '0' && char <= '9') {
+
+                    if (!decimalEntered) {
+
+                        // Перша цифра числа
+                        if (result.length === 0) {
+
+                            result = char;
+
+                            firstIntegerDigitIsZero = (char === '0');
+                            hasNonZeroIntegerDigit = (char !== '0');
+
+                        } else {
+
+                            // Блокуємо повторний нуль на початку
+                            if (
+                                firstIntegerDigitIsZero &&
+                                !hasNonZeroIntegerDigit &&
+                                char === '0'
+                            ) {
+                                continue;
+                            }
+
+                            result += char;
+
+                            // Після цифри 1–9 нулі дозволені
+                            if (char !== '0') {
+                                hasNonZeroIntegerDigit = true;
+                            }
+                        }
+
+                    } else {
+
+                        // У десятковій частині нулі не обмежуються
+                        result += char;
+                    }
+                }
+
+                // Дозволяємо лише один десятковий роздільник
+                else if (char === '.' && !decimalEntered) {
+
+                    decimalEntered = true;
+
+                    // Дозволяємо введення чисел типу .5
+                    if (result.length === 0) {
+                        result = '0';
+                    }
+
+                    result += '.';
+                }
+            }
+
+            return result;
+        }
+
         // Форматування чисел
         function formatNumber(value) {
             return value.toLocaleString('uk-UA', {
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2
             });
+        }
+
+        // Плавна поява або зникнення блоку решти
+        function updateRemainderVisibility(show) {
+
+            const resultsRow = document.getElementById('resultsRow');
+            const remainderGroup = document.getElementById('remainderGroup');
+
+            if (show) {
+
+                resultsRow.classList.remove('single-result');
+
+                remainderGroup.setAttribute('aria-hidden', 'false');
+
+            } else {
+
+                resultsRow.classList.add('single-result');
+
+                remainderGroup.setAttribute('aria-hidden', 'true');
+            }
         }
 
         // Перемикання напрямку обміну
@@ -403,21 +576,25 @@
         // Розрахунок обміну валют
         function calculate() {
 
-            const amount = parseFloat(
-                document.getElementById('amount').value
-            );
+            const rawAmount = document.getElementById('amount').value;
+
+            const amount = parseFloat(rawAmount.replace(',', '.'));
 
             const resultElement = document.getElementById('result');
             const remainderElement = document.getElementById('remainder');
 
             if (!Number.isFinite(amount) || amount < 0) {
+
                 resultElement.textContent = '0,00';
                 remainderElement.textContent = '0,00 UAH';
+
+                updateRemainderVisibility(false);
+
                 return;
             }
 
             let result;
-            let remainder;
+            let remainderCents;
 
             if (direction === 'uah') {
 
@@ -430,21 +607,24 @@
 
                 result = eurCents / 100;
 
-                // Розрахунок решти у гривнях
-                remainder = Math.max(
+                // Розрахунок решти у копійках
+                remainderCents = Math.max(
                     0,
-                    amount - result * EUR_RATE
+                    Math.round(
+                        (amount - result * EUR_RATE) * 100 + 1e-8
+                    )
                 );
 
-                remainder = Math.round(
-                    (remainder + Number.EPSILON) * 100
-                ) / 100;
+                const remainder = remainderCents / 100;
 
                 resultElement.textContent =
                     formatNumber(result) + ' EUR';
 
                 remainderElement.textContent =
                     formatNumber(remainder) + ' UAH';
+
+                // Показуємо блок лише коли решта більша за 0,00
+                updateRemainderVisibility(remainderCents > 0);
 
             } else {
 
@@ -453,15 +633,13 @@
                     (amount * EUR_RATE + Number.EPSILON) * 100
                 ) / 100;
 
-                // Решта при зворотному обміні
-                remainder = 0;
-
                 resultElement.textContent =
                     formatNumber(result) + ' UAH';
 
-                remainderElement.textContent =
-                    formatNumber(remainder) + ' UAH';
+                remainderElement.textContent = '0,00 UAH';
 
+                // При обміні EUR → UAH решти немає
+                updateRemainderVisibility(false);
             }
         }
 
